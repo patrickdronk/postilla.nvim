@@ -257,6 +257,39 @@ local function save_text(text)
 	vim.fn.maparg("<C-s>", "i", false, true).callback()
 end
 
+-- The line numbers in the saved session, read the way scripts/review.lua reads them.
+local function saved_start_lines()
+	local state = require("postilla.state")
+	local data = vim.json.decode(table.concat(vim.fn.readfile(require("postilla.session").path(state.root)), "\n"))
+	return vim.tbl_map(function(comment)
+		return comment.start_line
+	end, data.comments)
+end
+
+test("writing the file saves where the comments moved to", function()
+	local original_buf, bufnr = open_plain_file()
+	vim.api.nvim_win_set_cursor(0, { 3, 0 })
+	h.save_comment("waarom?")
+
+	vim.api.nvim_buf_set_lines(bufnr, 0, 0, false, { "nieuw", "nog een" })
+	vim.cmd.write()
+
+	assert_equal(vim.inspect({ 5 }), vim.inspect(saved_start_lines()))
+	close_plain_file(original_buf, bufnr)
+end)
+
+test("leaving Neovim saves where the comments moved to", function()
+	local original_buf, bufnr = open_plain_file()
+	vim.api.nvim_win_set_cursor(0, { 3, 0 })
+	h.save_comment("waarom?")
+
+	vim.api.nvim_buf_set_lines(bufnr, 0, 0, false, { "nieuw" })
+	vim.api.nvim_exec_autocmds("VimLeavePre", {})
+
+	assert_equal(vim.inspect({ 4 }), vim.inspect(saved_start_lines()))
+	close_plain_file(original_buf, bufnr)
+end)
+
 test("comment on a line with a comment edits it", function()
 	local original_buf, bufnr = open_plain_file()
 	vim.api.nvim_win_set_cursor(0, { 2, 0 })

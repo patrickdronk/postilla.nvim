@@ -497,6 +497,17 @@ function M.setup(opts)
 			refresh_buffer_markers(bufnrs)
 		end,
 	})
+
+	-- Comments move with the text. Save where they are now when the file is written or Neovim
+	-- quits, so the session on disk (and scripts/review.lua) points at the right lines.
+	vim.api.nvim_create_autocmd({ "BufWritePost", "VimLeavePre" }, {
+		group = vim.api.nvim_create_augroup("postilla-session", { clear = true }),
+		callback = function()
+			if state.active then
+				save_session()
+			end
+		end,
+	})
 end
 
 --- Start or restore a review session. options.quiet skips the messages, for
