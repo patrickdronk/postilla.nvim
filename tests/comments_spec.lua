@@ -235,3 +235,70 @@ end)
 test("card hides the edit hint when marker.hint is false", function()
 	assert_true(card_text({ hint = false, max_lines = 5, width = 80 }):find("PostillaEdit", 1, true) == nil)
 end)
+
+-- A plain file outside Git with three lines, open in the current window.
+local function open_plain_file()
+	local root = h.temporary_directory()
+	h.write_file(root, "spec.md", { "een", "twee", "drie" })
+	h.setup()
+	local original_buf = vim.api.nvim_get_current_buf()
+	vim.cmd.edit(vim.fs.joinpath(root, "spec.md"))
+	return original_buf, vim.api.nvim_get_current_buf()
+end
+
+local function close_plain_file(original_buf, bufnr)
+	h.finish_review()
+	vim.api.nvim_set_current_buf(original_buf)
+	vim.api.nvim_buf_delete(bufnr, { force = true })
+end
+
+local function save_text(text)
+	vim.api.nvim_buf_set_lines(0, 0, -1, false, { text })
+	vim.fn.maparg("<C-s>", "i", false, true).callback()
+end
+
+test("comment on a line with a comment edits it", function()
+	local original_buf, bufnr = open_plain_file()
+	vim.api.nvim_win_set_cursor(0, { 2, 0 })
+	h.save_comment("eerste")
+
+	vim.api.nvim_win_set_cursor(0, { 2, 0 })
+	postilla.comment()
+	assert_equal("eerste", vim.api.nvim_buf_get_lines(0, 0, -1, false)[1])
+	save_text("tweede")
+
+	local comments = require("postilla.state").comments
+	assert_equal(1, #comments)
+	assert_equal("tweede", comments[1].comment)
+	close_plain_file(original_buf, bufnr)
+end)
+
+test("comment on the same range edits it, a different range makes a new one", function()
+	local original_buf, bufnr = open_plain_file()
+	postilla.comment(2, 3)
+	save_text("stuk")
+
+	postilla.comment(2, 3)
+	assert_equal("stuk", vim.api.nvim_buf_get_lines(0, 0, -1, false)[1])
+	save_text("stuk beter")
+	postilla.comment(1, 2)
+	save_text("ander stuk")
+
+	local comments = require("postilla.state").comments
+	assert_equal(2, #comments)
+	assert_equal("stuk beter", comments[1].comment)
+	close_plain_file(original_buf, bufnr)
+end)
+
+test("saving an empty edit deletes the comment", function()
+	local original_buf, bufnr = open_plain_file()
+	vim.api.nvim_win_set_cursor(0, { 2, 0 })
+	h.save_comment("weg ermee")
+
+	vim.api.nvim_win_set_cursor(0, { 2, 0 })
+	postilla.comment()
+	save_text("")
+
+	assert_equal(0, #require("postilla.state").comments)
+	close_plain_file(original_buf, bufnr)
+end)

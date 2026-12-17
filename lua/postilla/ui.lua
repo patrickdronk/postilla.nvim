@@ -299,6 +299,10 @@ function M.open_comment_window(location, on_confirm, initial_text, options)
 		close_window()
 
 		if comment == "" then
+			if options and options.on_empty then
+				options.on_empty()
+				return
+			end
 			vim.notify("Postilla comment cancelled: empty comment", vim.log.levels.INFO)
 			return
 		end

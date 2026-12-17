@@ -548,6 +548,26 @@ local function open_new_comment(review_location)
 	end, nil, window_options)
 end
 
+--- The comment that a new comment at review_location would land on: one with
+--- exactly the same lines when an explicit range was given, otherwise one
+--- whose lines hold the cursor line.
+local function comment_at(review_location, exact_range)
+	local first = review_location.start_line
+	local last = review_location.end_line or first
+	for _, comment in ipairs(state.comments) do
+		if comment.bufnr == review_location.bufnr and not comment_model.is_file_level(comment) then
+			anchors.sync(comment, state.anchor_namespace)
+			local comment_last = comment.end_line or comment.start_line
+			local same_range = comment.start_line == first and comment_last == last
+			local holds_cursor = comment.start_line <= first and first <= comment_last
+			if (exact_range and same_range) or (not exact_range and holds_cursor) then
+				return comment
+			end
+		end
+	end
+	return nil
+end
+
 function M.comment(start_line, end_line)
 	if not state.active then
 		M.start({ quiet = true })
@@ -556,6 +576,12 @@ function M.comment(start_line, end_line)
 	local review_location = capture_location(start_line, end_line)
 	if not review_location then
 		vim.notify("There is no line to comment on here", vim.log.levels.WARN)
+		return
+	end
+
+	local existing = comment_at(review_location, start_line ~= nil)
+	if existing then
+		M.edit(existing.id)
 		return
 	end
 	open_new_comment(review_location)
@@ -1147,6 +1173,10 @@ function M.edit(id)
 	anchors.sync(comment, state.anchor_namespace)
 	local window_options = vim.tbl_deep_extend("force", config.comment_window, {
 		comment_count = #state.comments,
+		-- Saving an empty edit deletes the comment.
+		on_empty = function()
+			M.delete(comment.id)
+		end,
 	})
 	ui.open_comment_window(comment, function(comment_text)
 		comment.comment = comment_text

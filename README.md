@@ -157,7 +157,7 @@ gets feedback about code that isn't there anymore.
 
 | Command | |
 | --- | --- |
-| `:PostillaComment` | Comment on the line or selection |
+| `:PostillaComment` | Comment on the line or selection; on a line with a comment, edit it (empty deletes) |
 | `:PostillaCommentFile` | Comment on the whole file |
 | `:PostillaNext` / `:PostillaPrev` | Jump between comments |
 | `:PostillaEdit R1` / `:PostillaDelete R1` | Change or remove a comment |

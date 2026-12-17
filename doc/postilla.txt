@@ -165,6 +165,9 @@ COMMANDS                                          *postilla-commands*
 >
   :10,15PostillaComment
 <
+    On a line that already has a comment, it edits that comment instead of
+    adding a second one. With a range, only a comment on exactly that range
+    is edited. Saving an empty edit deletes the comment.
 
                                                     *:PostillaCommentFile*
 :PostillaCommentFile~
