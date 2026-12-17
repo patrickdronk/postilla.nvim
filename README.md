@@ -153,6 +153,20 @@ move. If the code under a comment changes, the comment is marked `⚠` and the
 export is blocked until you delete it and comment again, so the agent never
 gets feedback about code that isn't there anymore.
 
+## For other programs
+
+A program that waits for your review, such as an agent, can read the comments on one file and clear them once it
+has handled them, without Neovim open:
+
+```sh
+nvim --headless --clean -l scripts/review.lua export path/to/plan.md   # JSON on stdout, [] when there are none
+nvim --headless --clean -l scripts/review.lua clear path/to/plan.md    # how many comments it removed
+```
+
+Each comment in the export has `id`, `start_line`, `end_line`, `lines` (the commented lines as the file is now) and
+`comment`. It finds the comments of a file whatever folder the review was started from. The state folder is
+`$POSTILLA_STATE_DIR`, or `stdpath("state")/postilla`; set it when you set `state_dir`.
+
 ## Commands
 
 | Command | |
