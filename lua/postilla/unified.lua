@@ -502,7 +502,10 @@ function M.draw_comments(bufnr, comments, options)
 
 		if line and cards then
 			vim.api.nvim_buf_set_extmark(bufnr, comment_namespace, line - 1, 0, {
-				virt_lines = markers.card_lines(comment, { max_lines = options.max_lines, width = width }),
+				virt_lines = markers.card_lines(
+					comment,
+					{ max_lines = options.max_lines, hint = options.hint, width = width }
+				),
 			})
 		elseif line then
 			vim.api.nvim_buf_set_extmark(bufnr, comment_namespace, line - 1, 0, {

@@ -181,11 +181,11 @@ function M.card_lines(comment, options)
 
 	-- Bottom border with what to do next, on the right: the longest hint
 	-- that fits.
-	local hints = stale
-			and {
-				string.format(" The code changed: :PostillaDelete %s and comment again ", comment.id),
-				string.format(" :PostillaDelete %s ", comment.id),
-			}
+	local hints = options.hint == false and {}
+		or stale and {
+			string.format(" The code changed: :PostillaDelete %s and comment again ", comment.id),
+			string.format(" :PostillaDelete %s ", comment.id),
+		}
 		or { string.format(" :PostillaEdit %s ", comment.id) }
 	local hint_room = width - text.width(bottom_left .. horizontal .. horizontal .. bottom_right)
 	local hint = ""
@@ -250,6 +250,7 @@ function M.place(comment, namespace, options)
 		return vim.api.nvim_buf_set_extmark(comment.bufnr, namespace, last - 1, 0, {
 			virt_lines = M.card_lines(comment, {
 				max_lines = options.max_lines,
+				hint = options.hint,
 				width = M.text_width(comment.bufnr),
 			}),
 		})

@@ -186,6 +186,7 @@ require("postilla").setup({
   marker = {
     style = "virtual_line",   -- a box under the lines, or "eol" for a short label
     max_lines = 5,            -- lines of comment a box shows
+    hint = true,              -- false hides the ":PostillaEdit R1" hint under a box
   },
   comment_window = {
     layout = "bottom",        -- or "float"

@@ -24,6 +24,7 @@ local config = {
 	marker = {
 		style = "virtual_line",
 		max_lines = 5,
+		hint = true,
 	},
 	comment_window = {
 		layout = "bottom",

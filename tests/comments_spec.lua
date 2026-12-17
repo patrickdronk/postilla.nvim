@@ -215,3 +215,23 @@ test("wraps and truncates text by screen cells", function()
 	assert_equal("a...", text.truncate("abcdefgh", 4, "..."))
 	assert_equal("abc", text.truncate("abc", 4, "…"))
 end)
+
+local markers = require("postilla.markers")
+
+local function card_text(options)
+	local parts = {}
+	for _, line in ipairs(markers.card_lines({ id = "R1", start_line = 3, comment = "te vaag" }, options)) do
+		for _, chunk in ipairs(line) do
+			table.insert(parts, chunk[1])
+		end
+	end
+	return table.concat(parts, "")
+end
+
+test("card shows the edit hint by default", function()
+	assert_true(card_text({ max_lines = 5, width = 80 }):find("PostillaEdit", 1, true) ~= nil)
+end)
+
+test("card hides the edit hint when marker.hint is false", function()
+	assert_true(card_text({ hint = false, max_lines = 5, width = 80 }):find("PostillaEdit", 1, true) == nil)
+end)

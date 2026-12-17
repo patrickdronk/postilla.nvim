@@ -77,6 +77,7 @@ Default configuration:
     marker = {
       style = "virtual_line",
       max_lines = 5,
+      hint = true,
     },
     comment_window = {
       layout = "bottom",
@@ -122,8 +123,10 @@ marker~
     shows a comment in a box below the lines it is about, with the comment
     id and line numbers in its top border; "eol" shows a short label at the
     end of the last line. max_lines (default 5) is how many lines of wrapped
-    comment text a box shows; a longer comment ends with an ellipsis. A sign
-    marks every commented line.
+    comment text a box shows; a longer comment ends with an ellipsis. hint
+    (default true) shows what to do next in the bottom border of a box, such
+    as ":PostillaEdit R1"; false leaves the border plain. A sign marks every
+    commented line.
 
 						*postilla-comment_window*
 comment_window~
